@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <!-- Login/Registration Page -->
+    <div id="auth-page" class="page active">
+        <div class="auth-container">
+            <div class="card auth-card">
+                <div class="card__body">
+                    <h1 class="auth-title">Personal Finance Tracker</h1>
+                    <p class="auth-subtitle">Take control of your finances</p>
+                    
+                    <!-- Login Form -->
+                    <div id="login-form" class="auth-form active">
+                        <h3>Sign In</h3>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="login-email" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="login-password" class="form-control">
+                        </div>
+                        <button type="button" id="login-btn" class="btn btn--primary btn--full-width">Sign In</button>
+                        <p class="auth-switch">Don't have an account? <a href="#" id="show-register">Sign Up</a></p>
+                    </div>
+
+                    <!-- Registration Form -->
+                    <div id="register-form" class="auth-form">
+                        <h3>Sign Up</h3>
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" id="register-name" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="register-email" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="register-password" class="form-control">
+                        </div>
+                        <button type="button" id="register-btn" class="btn btn--primary btn--full-width">Sign Up</button>
+                        <p class="auth-switch">Already have an account? <a href="#" id="show-login">Sign In</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app-page" class="page">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h2>💰 Finance Tracker</h2>
+            </div>
+            <div class="navbar-menu">
+                <button class="nav-btn active" data-page="dashboard">📊 Dashboard</button>
+                <button class="nav-btn" data-page="transactions">💳 Transactions</button>
+                <button class="nav-btn" data-page="budgets">🎯 Budgets</button>
+                <button class="nav-btn" data-page="goals">🏆 Goals</button>
+                <button class="nav-btn" data-page="reports">📈 Reports</button>
+            </div>
+            <div class="navbar-user">
+                <span id="user-name">Demo User</span>
+                <button id="logout-btn" class="btn btn--secondary btn--sm">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="app-page active">
+            <div class="container">
+                <h2>Dashboard</h2>
+                
+                <!-- Financial Overview Cards -->
+                <div class="overview-grid">
+                    <div class="card overview-card">
+                        <div class="card__body">
+                            <h4>Total Income</h4>
+                            <div class="amount income" id="total-income">₹55,000</div>
+                        </div>
+                    </div>
+                    <div class="card overview-card">
+                        <div class="card__body">
+                            <h4>Total Expenses</h4>
+                            <div class="amount expense" id="total-expenses">₹4,300</div>
+                        </div>
+                    </div>
+                    <div class="card overview-card">
+                        <div class="card__body">
+                            <h4>Net Balance</h4>
+                            <div class="amount balance" id="net-balance">₹50,700</div>
+                        </div>
+                    </div>
+                    <div class="card overview-card">
+                        <div class="card__body">
+                            <h4>Budget Status</h4>
+                            <div class="budget-status" id="budget-status">43% Used</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-grid">
+                    <div class="card chart-card">
+                        <div class="card__body">
+                            <h4>Monthly Overview</h4>
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="monthly-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card__body">
+                            <h4>Expense Categories</h4>
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="category-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="card">
+                    <div class="card__body">
+                        <div class="flex justify-between items-center mb-8">
+                            <h4>Recent Transactions</h4>
+                            <button class="btn btn--secondary btn--sm" onclick="showPage('transactions')">View All</button>
+                        </div>
+                        <div id="recent-transactions"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Page -->
+        <div id="transactions-page" class="app-page">
+            <div class="container">
+                <div class="flex justify-between items-center mb-8">
+                    <h2>Transactions</h2>
+                    <button id="add-transaction-btn" class="btn btn--primary">Add Transaction</button>
+                </div>
+                
+                <div class="card">
+                    <div class="card__body">
+                        <div id="transactions-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Budgets Page -->
+        <div id="budgets-page" class="app-page">
+            <div class="container">
+                <div class="flex justify-between items-center mb-8">
+                    <h2>Budgets</h2>
+                    <button id="add-budget-btn" class="btn btn--primary">Add Budget</button>
+                </div>
+                
+                <div id="budgets-list"></div>
+            </div>
+        </div>
+
+        <!-- Goals Page -->
+        <div id="goals-page" class="app-page">
+            <div class="container">
+                <div class="flex justify-between items-center mb-8">
+                    <h2>Goals</h2>
+                    <button id="add-goal-btn" class="btn btn--primary">Add Goal</button>
+                </div>
+                
+                <div id="goals-list"></div>
+            </div>
+        </div>
+
+        <!-- Reports Page -->
+        <div id="reports-page" class="app-page">
+            <div class="container">
+                <div class="flex justify-between items-center mb-8">
+                    <h2>Reports & Analytics</h2>
+                    <div class="flex gap-8">
+                        <button id="export-csv-btn" class="btn btn--secondary">Export CSV</button>
+                        <button id="export-pdf-btn" class="btn btn--secondary">Export PDF</button>
+                    </div>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="card chart-card">
+                        <div class="card__body">
+                            <h4>Income vs Expenses Trend</h4>
+                            <div class="chart-container" style="position: relative; height: 400px;">
+                                <canvas id="trend-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card__body">
+                            <h4>Budget Compliance</h4>
+                            <div class="chart-container" style="position: relative; height: 400px;">
+                                <canvas id="budget-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div id="transaction-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="transaction-modal-title">Add Transaction</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Type</label>
+                    <select id="transaction-type" class="form-control">
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" id="transaction-amount" class="form-control" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="transaction-category" class="form-control">
+                        <option value="Salary">💼 Salary</option>
+                        <option value="Freelance">💻 Freelance</option>
+                        <option value="Food">🍕 Food</option>
+                        <option value="Transportation">🚗 Transportation</option>
+                        <option value="Entertainment">🎬 Entertainment</option>
+                        <option value="Shopping">🛍️ Shopping</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" id="transaction-date" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <input type="text" id="transaction-description" class="form-control">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--secondary" onclick="closeModal()">Cancel</button>
+                <button id="save-transaction-btn" class="btn btn--primary">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Modal -->
+    <div id="budget-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Budget</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="budget-category" class="form-control">
+                        <option value="Food">🍕 Food</option>
+                        <option value="Transportation">🚗 Transportation</option>
+                        <option value="Entertainment">🎬 Entertainment</option>
+                        <option value="Shopping">🛍️ Shopping</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Budget Amount</label>
+                    <input type="number" id="budget-amount" class="form-control" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Period</label>
+                    <select id="budget-period" class="form-control">
+                        <option value="monthly">Monthly</option>
+                        <option value="yearly">Yearly</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--secondary" onclick="closeModal()">Cancel</button>
+                <button id="save-budget-btn" class="btn btn--primary">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Goal Modal -->
+    <div id="goal-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Goal</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Goal Name</label>
+                    <input type="text" id="goal-name" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Target Amount</label>
+                    <input type="number" id="goal-target" class="form-control" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Current Amount</label>
+                    <input type="number" id="goal-current" class="form-control" step="0.01" value="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Target Date</label>
+                    <input type="date" id="goal-date" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="goal-category" class="form-control">
+                        <option value="Savings">💰 Savings</option>
+                        <option value="Travel">✈️ Travel</option>
+                        <option value="Education">📚 Education</option>
+                        <option value="Health">🏥 Health</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--secondary" onclick="closeModal()">Cancel</button>
+                <button id="save-goal-btn" class="btn btn--primary">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div id="notifications"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
